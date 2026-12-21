@@ -68,26 +68,31 @@ fn extract_token_from_entry(entry: &keyring::Entry) -> Option<String> {
     None
 }
 
-/// O `agy` guarda o envelope OAuth no Credential Manager (Windows) usando o
-/// target literal `gemini:antigravity`, enquanto no Linux (Secret Service) e
-/// macOS (Keychain) grava com service `gemini` e username `antigravity` sem
-/// target explícito. Testamos ambas as formas para compatibilidade cross-platform.
-/// Apenas o access token é mantido em memória durante a requisição; nunca
-/// persistimos nem registramos o segredo.
-fn discover_access_token() -> Option<String> {
-    // 1. Target literal `gemini:antigravity` (necessário no Windows Credential Manager)
-    if let Ok(entry) =
-        keyring::Entry::new_with_target("gemini:antigravity", "gemini", "antigravity")
-    {
-        if let Some(token) = extract_token_from_entry(&entry) {
-            return Some(token);
-        }
-    }
+/// Usernames under the `gemini` service where `agy` stores its OAuth envelope,
+/// in order of preference. Recent versions (unified session) write
+/// `antigravity-unified`; older ones wrote `antigravity`.
+const CREDENTIAL_USERS: [&str; 2] = ["antigravity-unified", "antigravity"];
 
-    // 2. Entrada padrão service + user (Linux Secret Service / macOS Keychain)
-    if let Ok(entry) = keyring::Entry::new("gemini", "antigravity") {
-        if let Some(token) = extract_token_from_entry(&entry) {
-            return Some(token);
+/// `agy` stores the OAuth envelope in the Windows Credential Manager under the
+/// literal target `gemini:<user>`, while on Linux (Secret Service) and macOS
+/// (Keychain) it uses service `gemini` and username `<user>` with no explicit
+/// target, so both forms are tried. Only the access token is held in memory
+/// for the request; the secret is never persisted or logged.
+fn discover_access_token() -> Option<String> {
+    for user in CREDENTIAL_USERS {
+        // 1. Literal `gemini:<user>` target (required by the Windows Credential Manager)
+        let target = format!("gemini:{user}");
+        if let Ok(entry) = keyring::Entry::new_with_target(&target, "gemini", user) {
+            if let Some(token) = extract_token_from_entry(&entry) {
+                return Some(token);
+            }
+        }
+
+        // 2. Default service + user entry (Linux Secret Service / macOS Keychain)
+        if let Ok(entry) = keyring::Entry::new("gemini", user) {
+            if let Some(token) = extract_token_from_entry(&entry) {
+                return Some(token);
+            }
         }
     }
 

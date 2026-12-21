@@ -36,6 +36,9 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `pending` · `contract` · fix: read the Antigravity sign-in from the unified-session keyring entry
+  - Files: `src-tauri/src/antigravity_usage.rs` (`CREDENTIAL_USERS`, `discover_access_token`).
+  - Contract: `agy` now stores its OAuth envelope under service `gemini`, user `antigravity-unified` (Windows target `gemini:antigravity-unified`), with the same JSON shape (`token.access_token`). Read it first and fall back to user `antigravity`.
 - `pending` · `ui` · feat: show the author signature next to the settings button
   - Files: `src/components/UserProfile/index.tsx` (profile row split into profile, signature and gear buttons), `src/components/AuthorSignature/index.tsx` (`compact` variant). No persisted data changes.
 - `pending` · `contract` · feat: terminal path autocomplete, CMD terminal and author signature

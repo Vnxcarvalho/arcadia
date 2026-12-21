@@ -51,6 +51,9 @@ Notable user-facing changes to **Arcadia** are documented here. The format is ba
 ### Fixed
 - **The terminal scrollbar can be clicked and dragged again.** The terminal sized its text area
   14 px wider than the space it had, so the text layer covered the scrollbar and took its clicks.
+- **Antigravity usage shows in the top bar again.** Recent versions of the `agy` CLI save their
+  sign-in under a new name, so Arcadia could not find it and left the Antigravity usage out. Arcadia
+  now reads the new name and still accepts the old one.
 
 ### Removed
 - **WSL terminal type.** Saved WSL tabs reopen as PowerShell. A folder inside a WSL distro still opens
