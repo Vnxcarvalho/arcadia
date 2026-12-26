@@ -38,31 +38,7 @@ Notable user-facing changes to **Arcadia** are documented here. The format is ba
   Windows its saved rules only match an identical command, so each new role or task asked again.
   With Agent teams on, Arcadia now confirms that prompt, and only for those two commands with plain
   text after them. Any other command, and any command that chains something else (`;`, `&`, `|`,
-  quotes, `# Changelog
-
-Notable user-facing changes to **Arcadia** are documented here. The format is based on
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows
-[Semantic Versioning](https://semver.org/). Dates use UTC.
-
-> **Rule:** every feature addition, change, or removal must be recorded under
-> `[Unreleased]` in the same task. During a release, `[Unreleased]` becomes the new
-> dated version and a new empty `[Unreleased]` section is added at the top.
-
-### Fixed
-- **The terminal scrollbar can be clicked and dragged again.** The terminal sized its text area
-  14 px wider than the space it had, so the text layer covered the scrollbar and took its clicks.
-- **Antigravity usage shows in the top bar again.** Recent versions of the `agy` CLI save their
-  sign-in under a new name, so Arcadia could not find it and left the Antigravity usage out. Arcadia
-  now reads the new name and still accepts the old one.
-
-### Removed
-- **WSL terminal type.** Saved WSL tabs reopen as PowerShell. A folder inside a WSL distro still opens
-  the distro's shell and its CLIs while *WSL integration* is on.
-
-
-## [Unreleased]
-
-), still waits for you.
+  quotes, `$`), still waits for you.
 - **The Home greeting keeps your name as you wrote it.** "Boa noite, Carvalho." instead of "carvalho".
 - **The scrollbar next to a sidebar can be clicked and dragged again.** The resize area of the sidebar
   edge was 18 px wide and sat over the scrollbar of the view beside it, so the cursor showed the resize
@@ -706,7 +682,44 @@ Notable user-facing changes to **Arcadia** are documented here. The format is ba
   context file is created owner-only and never overwrites an existing one.
 
 ### Fixed
-
+- **"Are you sure?" questions hold the action again.** In the installed app the action went ahead
+  without waiting for an answer: deleting files, projects and terminals, discarding Git changes,
+  `git reset --hard`, merging a pull request, importing a backup, erasing all data, turning on Remote
+  Control and others. Now nothing happens until you confirm.
+- **A damaged projects.json is no longer overwritten.** When it cannot be read, Arcadia keeps a copy,
+  stops saving over it and says so. Before, the next change replaced it with an empty workspace.
+- **The memory-pressure manager works.** It locked itself on its first check, so low-memory relief
+  never ran, and it could not move up to a more severe level.
+- **Low memory now shrinks the interface too (Windows).** Below 1 GB of free memory Arcadia asks WebView2
+  to use less, and goes back to normal once memory recovers. Before, this step did nothing.
+- **Double Ctrl+C no longer kills the terminal.** Both presses reach the program. Only a third press
+  within 2 seconds of the first force-stops it, and a notice says so after the second.
+- **A `.env` file in the folder Arcadia was started from is ignored** by the installed app. Its values
+  used to reach every terminal and agent.
+- **Accented folder names in PATH no longer break terminals.** Starting a terminal could fail when the
+  240th byte of PATH fell inside an accented letter. Long accented output from a health check had the
+  same problem.
+- **A terminal whose folder is missing says so instead of starting in your user folder.** Restarting it
+  also keeps the running session.
+- **Restarting a Claude terminal stopped before its first message** no longer fails with "No
+  conversation found".
+- **Shortcuts.** Ctrl+W closes the focused pane instead of the first one and moves focus to its
+  neighbour. A bare R no longer restarts the agent; use Ctrl+Shift+R. Shortcuts no longer replace an open
+  dialog, and Shift+Tab moves focus backwards again.
+- **OpenCode reports working and idle.** Its terminals now receive the address and token of the local
+  listener, and the bridge plugin is written in the format of the installed version (1.x or 2.x).
+- **9router starts without its interactive menu** and only listens on this computer.
+- **WSL is found.** The lookup searched for `wsl.exe.exe` and reported WSL as not installed.
+- **A profile deletion that fails leaves the profile whole.** Before, it was already signed out of its
+  services when the folder could not be removed.
+- **A local plugin without a `spec` in its manifest** no longer turns the window black.
+- **An empty knowledge graph** no longer ends in a false timeout.
+- **First-run agent detection** no longer runs on every launch.
+- **The terminal scrollbar can be clicked and dragged again.** The terminal sized its text area
+  14 px wider than the space it had, so the text layer covered the scrollbar and took its clicks.
+- **Antigravity usage shows in the top bar again.** Recent versions of the `agy` CLI save their
+  sign-in under a new name, so Arcadia could not find it and left the Antigravity usage out. Arcadia
+  now reads the new name and still accepts the old one.
 - **A new terminal gets the keyboard right away.** After opening a terminal from New terminal or New
   agent, the first keys, such as Tab on a permission prompt, went nowhere until you clicked the
   terminal: the window gave the keyboard back to the button that opened it. The new terminal (the
@@ -1101,6 +1114,9 @@ Notable user-facing changes to **Arcadia** are documented here. The format is ba
   preferred a live auto-title — Claude's own session title, or the active sub-tab's agent-type
   name — over the renamed value, so the rename looked like it silently did nothing.
 
+### Removed
+- **WSL terminal type.** Saved WSL tabs reopen as PowerShell. A folder inside a WSL distro still opens
+  the distro's shell and its CLIs while *WSL integration* is on.
 
 ## [1.7.0] — 2026-09-20
 

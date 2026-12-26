@@ -2,9 +2,10 @@ import { useEffect } from 'react'
 
 import { APP_SHELL_ID } from '../lib/appShell'
 import { getLocale, translate } from '../lib/i18n'
+import { isInsideModal } from '../lib/keyboard/focusTargets'
+import { closeFocusedPane } from '../lib/workspace/paneActions'
 import {
   MAX_RECENT_PROJECT_TABS,
-  selectActiveContainer,
   selectActiveProject,
   selectFirstWorkspaceTerminal,
   UI_ZOOM_LIMITS,
@@ -49,9 +50,18 @@ export function useKeybindings() {
         return
       }
 
-      if (!ctrl && inEditable) return
+      // While a dialog is open only Escape (and zoom, above) is global: shortcuts would replace
+      // the dialog and lose its state, and Tab belongs to its own controls.
+      if (useUiStore.getState().openModal || isInsideModal(e.target)) {
+        if (ctrl && e.shiftKey && !e.altKey && (e.key === 'r' || e.key === 'R')) e.preventDefault()
+        return
+      }
 
-      if (!ctrl && !e.shiftKey && !e.altKey && (e.key === 'r' || e.key === 'R')) {
+      // Ctrl+Shift+R restarts the active agent. A bare R used to, which restarted it with no
+      // confirmation whenever focus sat outside a text field. The default is always prevented so
+      // the webview never turns the combination into a hard reload of the whole app.
+      if (ctrl && e.shiftKey && !e.altKey && (e.key === 'r' || e.key === 'R')) {
+        e.preventDefault()
         const projects = useProjectsStore.getState()
         const selected = useUiStore.getState().activeTerminal
         const project = selected
@@ -66,7 +76,6 @@ export function useKeybindings() {
         ) {
           return
         }
-        e.preventDefault()
         window.dispatchEvent(
           new CustomEvent('alethe:terminal-restart-request', {
             detail: { terminalId: selected.terminalId },
@@ -74,6 +83,8 @@ export function useKeybindings() {
         )
         return
       }
+
+      if (!ctrl && inEditable) return
 
       if (ctrl && !e.shiftKey && !e.altKey && (e.key === 'b' || e.key === 'B')) {
         e.preventDefault()
@@ -137,10 +148,7 @@ export function useKeybindings() {
 
       if (ctrl && !e.shiftKey && (e.key === 'w' || e.key === 'W')) {
         e.preventDefault()
-        const projects = useProjectsStore.getState()
-        const container = selectActiveContainer(projects)
-        if (!container || container.paneIds.length === 0) return
-        projects.closePane(container.projectId, container.paneIds[0])
+        closeFocusedPane()
         return
       }
 
@@ -187,14 +195,14 @@ export function useKeybindings() {
         return
       }
 
+      // Ctrl+PageUp / Ctrl+PageDown cycle terminals. Plain Shift+Tab used to as well, which broke
+      // reverse Tab in menus and the sidebar; it is left to the browser now.
       const cycleTerminalDirection =
         ctrl && !e.altKey && (e.key === 'PageUp' || e.key === 'PageDown')
           ? e.key === 'PageUp'
             ? -1
             : 1
-          : !ctrl && e.shiftKey && !e.altKey && e.key === 'Tab'
-            ? 1
-            : 0
+          : 0
       if (cycleTerminalDirection !== 0) {
         e.preventDefault()
         const projects = useProjectsStore.getState()

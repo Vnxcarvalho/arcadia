@@ -1,9 +1,42 @@
-import { open, save, type DialogFilter } from '@tauri-apps/plugin-dialog'
+import { confirm, type DialogFilter, open, save } from '@tauri-apps/plugin-dialog'
 
 import { useUiStore } from '../stores/uiStore'
+import { getLocale, translate } from './i18n'
 
 function isTauriEnv(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+}
+
+let confirmationOpen = false
+
+async function askForConfirmation(message: string): Promise<boolean> {
+  // eslint-disable-next-line no-restricted-properties -- a plain browser has no native dialog
+  if (!isTauriEnv()) return window.confirm(message)
+  const locale = getLocale()
+  return confirm(message, {
+    title: translate(locale, 'common.confirm'),
+    kind: 'warning',
+    okLabel: translate(locale, 'common.confirm'),
+    cancelLabel: translate(locale, 'common.cancel'),
+  })
+}
+
+/**
+ * Asks before an action and resolves to true only when the user accepts. Always await it: Tauri
+ * replaces `window.confirm` with an async stub, so testing that result lets the action through.
+ * An error, or a second request while a question is open (a double click), counts as "no".
+ */
+export async function confirmAction(message: string): Promise<boolean> {
+  if (confirmationOpen) return false
+  confirmationOpen = true
+  try {
+    return (await askForConfirmation(message)) === true
+  } catch (error) {
+    console.error('[dialog] could not ask for confirmation:', error)
+    return false
+  } finally {
+    confirmationOpen = false
+  }
 }
 
 export type FsBrowserCallback = (path: string | null) => void

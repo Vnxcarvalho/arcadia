@@ -2,7 +2,7 @@ import { Bot, FolderSearch, GitBranch, GitMerge, Palette, Plug } from 'lucide-re
 import { useEffect, useRef, useState } from 'react'
 
 import { describeCloneError } from '../../lib/cloneError'
-import { pickDirectory } from '../../lib/dialog'
+import { confirmAction, pickDirectory } from '../../lib/dialog'
 import { useT } from '../../lib/i18n'
 import {
   cloneGithubRepo,
@@ -177,13 +177,13 @@ export function EditProjectModal() {
   const handleRemoveWorktree = async (agentId: string) => {
     const repoPath = project.terminals[0]?.cwd
     if (!repoPath) return
-    if (confirm(`Tem certeza que deseja excluir o ambiente do agente "${agentId}"?`)) {
+    if (await confirmAction(t('ui.worktree.confirmRemove', { agent: agentId }))) {
       try {
         await worktreeRemove(repoPath, agentId, true)
         void loadWorktrees(repoPath)
       } catch (err) {
         console.error('Falha ao excluir worktree:', err)
-        alert('Erro ao excluir: ' + err)
+        window.alert(t('common.errorPrefix', { message: String(err) }))
       }
     }
   }

@@ -161,6 +161,9 @@ pub fn run() {
     #[cfg(target_os = "linux")]
     std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
 
+    // Only development reads `.env`: an installed app would pick up whatever file sits in the folder
+    // it was started from and hand its values to every terminal and agent.
+    #[cfg(debug_assertions)]
     let _ = dotenvy::dotenv();
     // `npm run app` injects EDITOR=vi and GIT_EDITOR=true into the environment; strip those
     // exact npm defaults so child shells do not inherit unintended vi-mode settings.
@@ -451,6 +454,7 @@ pub fn run() {
             leftover_processes::list_leftover_processes,
             leftover_processes::kill_leftover_process,
             projects::load_projects,
+            projects::backup_corrupt_projects,
             projects::save_projects,
             projects::clone_github_repo,
             projects::remove_managed_clone,

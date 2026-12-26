@@ -3,8 +3,9 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
+use crate::paths::root_data_dir;
 pub(crate) use crate::provider_common::now_ms;
 
 const PROFILES_DIR_NAME: &str = "profiles";
@@ -44,12 +45,6 @@ pub struct ProfileSummary {
     pub project_count: usize,
     pub terminal_count: usize,
     pub is_active: bool,
-}
-
-fn root_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    app.path()
-        .app_local_data_dir()
-        .map_err(|error| error.to_string())
 }
 
 fn profiles_root_dir(root: &Path) -> PathBuf {
@@ -466,6 +461,51 @@ pub fn rename_profile_state(
     Ok(profiles_state_from(&index))
 }
 
+/// Holds a profile's folder between its removal from the index and the deletion of its keychain
+/// secrets. It sits beside `profiles/`, so profile discovery never takes it for a profile.
+const DELETING_DIR_NAME: &str = "profiles-deleting";
+
+/// Moves a profile's folder out of `profiles/` in one rename. On Windows a folder with a file still
+/// open fails here as a whole, before anything is deleted. `None` when the profile has no folder.
+fn stage_profile_dir(root: &Path, id: &str) -> Result<Option<PathBuf>, String> {
+    let source = profile_dir(root, id);
+    if !source.exists() {
+        return Ok(None);
+    }
+    let staged = root.join(DELETING_DIR_NAME).join(id);
+    if staged.exists() {
+        // Left by an earlier deletion whose cleanup failed; the rename reports it if it stays.
+        let _ = fs::remove_dir_all(&staged);
+    }
+    if let Some(parent) = staged.parent() {
+        fs::create_dir_all(parent).map_err(|error| error.to_string())?;
+    }
+    fs::rename(&source, &staged).map_err(|error| error.to_string())?;
+    Ok(Some(staged))
+}
+
+/// Deletes the keychain secrets of a profile that is already out of the index, then its staged
+/// folder. Every step runs even if an earlier one fails; returns the failed ones.
+fn delete_profile_leftovers(id: &str, dir: &Path, staged: bool) -> Vec<(&'static str, String)> {
+    let mut results = Vec::new();
+    if dir.join("github_sync.json").is_file() {
+        results.push(("github_sync", crate::secure_store::delete_github_sync_token(id)));
+    }
+    if dir.join("cloud_sync.json").is_file() {
+        results.push(("cloud_sync", crate::cloud_sync::delete_profile_session(id)));
+    }
+    results.push(("spotify", crate::spotify::delete_profile_secrets(id)));
+    if staged {
+        results.push(("folder", fs::remove_dir_all(dir).map_err(|e| e.to_string())));
+    }
+    results
+        .into_iter()
+        .filter_map(|(step, result)| result.err().map(|error| (step, error)))
+        .collect()
+}
+
+/// Deletes a profile: its folder is moved aside and its index entry removed first, and only then
+/// are its secrets and files deleted, so a deletion that fails leaves the profile whole.
 pub fn delete_profile_state(app: &AppHandle, profile_id: &str) -> Result<ProfilesState, String> {
     let root = root_data_dir(app)?;
     let mut index = ensure_profiles_index(app)?;
@@ -478,17 +518,7 @@ pub fn delete_profile_state(app: &AppHandle, profile_id: &str) -> Result<Profile
         .find(|profile| profile.id == profile_id)
         .cloned()
         .ok_or_else(|| format!("profile not found: {profile_id}"))?;
-    let target_dir = profile_dir(&root, &target.id);
-    if target_dir.join("github_sync.json").is_file() {
-        crate::secure_store::delete_github_sync_token(&target.id)?;
-    }
-    if target_dir.join("cloud_sync.json").is_file() {
-        crate::cloud_sync::delete_profile_session(&target.id)?;
-    }
-    crate::spotify::delete_profile_secrets(&target.id)?;
-    if target_dir.exists() {
-        fs::remove_dir_all(&target_dir).map_err(|error| error.to_string())?;
-    }
+    let staged = stage_profile_dir(&root, &target.id)?;
 
     index.profiles.retain(|profile| profile.id != profile_id);
     if index.active_profile_id == profile_id {
@@ -506,8 +536,21 @@ pub fn delete_profile_state(app: &AppHandle, profile_id: &str) -> Result<Profile
             }
         }
     }
-    ensure_profile_dirs(&root, &index)?;
-    write_profiles_index(&root, &index)?;
+    if let Err(error) =
+        ensure_profile_dirs(&root, &index).and_then(|()| write_profiles_index(&root, &index))
+    {
+        if let Some(staged) = &staged {
+            fs::rename(staged, profile_dir(&root, &target.id)).map_err(|e| e.to_string())?;
+        }
+        return Err(error);
+    }
+
+    let dir = staged
+        .clone()
+        .unwrap_or_else(|| profile_dir(&root, &target.id));
+    for (step, error) in delete_profile_leftovers(&target.id, &dir, staged.is_some()) {
+        eprintln!("[profiles] cleanup of a deleted profile failed: step={step} error={error}");
+    }
     Ok(profiles_state_from(&index))
 }
 
@@ -578,6 +621,21 @@ mod tests {
             std::env::temp_dir().join(format!("alethe-profiles-{label}-{}", nanoid::nanoid!(8)));
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn staging_moves_the_profile_folder_out_of_profiles() {
+        let root = temp_root("stage");
+        let dir = profile_dir(&root, "work");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("github_sync.json"), "{}").unwrap();
+
+        let staged = stage_profile_dir(&root, "work").unwrap().unwrap();
+
+        assert!(!dir.exists());
+        assert!(staged.join("github_sync.json").is_file());
+        assert!(stage_profile_dir(&root, "missing").unwrap().is_none());
+        let _ = fs::remove_dir_all(&root);
     }
 
     fn meta(id: &str, last_used_at_ms: u64) -> ProfileMeta {

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
 use crate::paths::app_data_dir;
 use crate::profiles::{ProfileMeta, DEFAULT_PROFILE_ID};
@@ -638,7 +638,7 @@ fn machine_for_profile(
 
 #[tauri::command]
 pub fn cloud_sync_machine(app: AppHandle) -> Result<CloudMachine, String> {
-    let root = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let root = crate::paths::root_data_dir(&app)?;
     let machine_id = load_or_create_machine_id(&root)?;
     let index = crate::profiles::ensure_profiles_index(&app)?;
     let profile = index

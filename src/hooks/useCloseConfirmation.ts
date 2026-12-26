@@ -42,6 +42,7 @@ const closeCoordinator = createCloseCoordinator({
       cancelLabel: translate(locale, 'appClose.cancel'),
     })
   },
+  // eslint-disable-next-line no-restricted-properties -- last resort when the native dialog fails
   confirmFallback: () => window.confirm(translate(getLocale(), 'appClose.message')),
   beforeClose: flushProjectsState,
   destroyWindow: () => appWindow.destroy(),

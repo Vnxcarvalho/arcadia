@@ -3,7 +3,23 @@ use tauri::{AppHandle, Manager};
 
 const PROFILES_DIR_NAME: &str = "profiles";
 
-fn root_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
+/// Points the app at another data root. Development builds only: end-to-end runs set it so they never
+/// open the real profile.
+const DATA_DIR_OVERRIDE_ENV: &str = "ALETHE_APP_DATA_DIR";
+
+fn data_dir_override(value: Option<std::ffi::OsString>) -> Option<PathBuf> {
+    let path = PathBuf::from(value?);
+    path.is_absolute().then_some(path)
+}
+
+/// Folder that holds the profiles, their registry and the logs. Everything that needs it goes
+/// through here, so the override can never apply to only part of the data.
+pub(crate) fn root_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    if cfg!(debug_assertions) {
+        if let Some(dir) = data_dir_override(std::env::var_os(DATA_DIR_OVERRIDE_ENV)) {
+            return Ok(dir);
+        }
+    }
     app.path()
         .app_local_data_dir()
         .map_err(|error| error.to_string())
@@ -51,7 +67,19 @@ pub fn scrollback_path(app: &AppHandle, id: &str) -> Result<PathBuf, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::scrollback_file_name;
+    use super::{data_dir_override, scrollback_file_name};
+
+    #[test]
+    fn the_data_dir_override_only_takes_an_absolute_path() {
+        let dir = std::env::temp_dir();
+        assert_eq!(
+            data_dir_override(Some(dir.clone().into_os_string())),
+            Some(dir)
+        );
+        assert_eq!(data_dir_override(Some("relative/dir".into())), None);
+        assert_eq!(data_dir_override(Some("".into())), None);
+        assert_eq!(data_dir_override(None), None);
+    }
 
     #[test]
     fn an_id_with_a_colon_does_not_become_an_alternate_data_stream() {

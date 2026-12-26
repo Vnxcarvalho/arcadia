@@ -113,17 +113,16 @@ Custom grids support `colSpan`, `rowSpan`, drag-and-drop swapping, and resizable
   | `Ctrl+T` | Open the new-terminal modal |
   | `Ctrl+Shift+T` | Reopen the last closed tab |
   | `Ctrl+Shift+A` | Add a Markdown or browser pane |
-  | `Ctrl+W` | Close/hide the first pane in the active container |
+  | `Ctrl+W` | Close/hide the focused pane |
   | `Ctrl+P` | Find/jump |
   | `Ctrl+Shift+P` | New project |
   | `Ctrl+Shift+G` | New group |
   | `Ctrl+Shift+H` | Toggle between Home and the workspace |
   | `Ctrl+1` … `Ctrl+9` | Jump to the Nth project in sidebar order |
   | `Alt+Left` / `Alt+Right` | Navigate persistent workspace history |
-  | `Shift+Tab` | Focus the next terminal in the current group/project |
+  | `Ctrl+Shift+R` | Restart the active agent |
   | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Cycle project tabs without reordering them |
   | `Ctrl++` / `Ctrl+-` / `Ctrl+0` | UI zoom in, out, reset (numpad variants included) |
-  | `R` | Restart the selected terminal when focus is on the UI, not inside the terminal |
   | `Esc` | Close the open modal, or leave fullscreen |
 
 ## System Integration

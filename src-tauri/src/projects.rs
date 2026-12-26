@@ -95,7 +95,21 @@ pub fn load_projects(app: AppHandle) -> Result<Option<String>, String> {
     Ok(Some(merge_external_todos(migrated)))
 }
 
-///
+fn corrupt_backup_path(path: &std::path::Path, stamp_ms: u64) -> PathBuf {
+    path.with_file_name(format!("projects.corrupt-{stamp_ms}.json"))
+}
+
+/// Copies a projects.json that could not be read aside, so nothing done later can lose it.
+#[tauri::command]
+pub fn backup_corrupt_projects(app: AppHandle) -> Result<Option<String>, String> {
+    let path = projects_file_path(&app)?;
+    if !path.exists() {
+        return Ok(None);
+    }
+    let backup = corrupt_backup_path(&path, now_ms());
+    fs::copy(&path, &backup).map_err(|error| error.to_string())?;
+    Ok(Some(backup.to_string_lossy().into_owned()))
+}
 
 pub const PROJECTS_SAVED_EVENT: &str = "projects://saved";
 

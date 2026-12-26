@@ -21,6 +21,7 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { relaunchAgentPty } from '../../lib/agentRelaunch'
 import { graphifyRepoOf } from '../../lib/claudeMcpConfigs'
+import { confirmAction } from '../../lib/dialog'
 import { buildGhosttyCommand } from '../../lib/ghosttyCommand'
 import { useT } from '../../lib/i18n'
 import { startOrchestrationOn } from '../../lib/orchestrationOnTerminal'
@@ -327,8 +328,9 @@ export const TerminalPane = memo(function TerminalPane({
 
   const onDisable = () => setTerminalDisabled(projectId, terminal.id, !terminal.disabled)
 
-  const onDelete = () => {
-    if (!window.confirm(t('ui.sidebar.confirmDeleteTerminal', { name: terminal.name }))) return
+  const onDelete = async () => {
+    if (!(await confirmAction(t('ui.sidebar.confirmDeleteTerminal', { name: terminal.name }))))
+      return
     const handoffIds = terminal.tabs.flatMap((tab) => (tab.handoff ? [tab.handoff.id] : []))
     void Promise.allSettled(handoffIds.map((id) => completeAgentHandoff(id))).then(() =>
       deleteTerminalWithWorktreeCleanup(projectId, terminal.id),
@@ -784,6 +786,7 @@ export const TerminalPane = memo(function TerminalPane({
                     if (!resumePending || !activeTab.ptyId) return
                     setResumePending(false)
                     useTerminalsStore.getState().markSuspended(activeTab.ptyId)
+                    if (String(error).startsWith('cwd_unavailable:')) return
                     pushToast({ title: t('ui.terminal.resumeFailed'), body: String(error) })
                   }}
                   onAgentComplete={() =>

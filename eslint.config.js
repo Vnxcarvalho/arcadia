@@ -6,6 +6,9 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
+const CONFIRM_MESSAGE =
+  'Tauri makes confirm() async and it never asks. Use `await confirmAction()` from lib/dialog.'
+
 export default tseslint.config(
   {
     ignores: [
@@ -56,6 +59,19 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+      'no-restricted-globals': ['error', { name: 'confirm', message: CONFIRM_MESSAGE }],
+      'no-restricted-properties': [
+        'error',
+        { object: 'window', property: 'confirm', message: CONFIRM_MESSAGE },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            ":matches(UnaryExpression, LogicalExpression, IfStatement, ConditionalExpression, VariableDeclarator) > CallExpression[callee.name='confirmAction']",
+          message: 'confirmAction() returns a promise, which is always truthy: await it.',
+        },
       ],
       // All backend IPC goes through a lib wrapper (tauri.ts / spotify.ts), never a raw invoke()
       // in a component, store or hook (project convention).
