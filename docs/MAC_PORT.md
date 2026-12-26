@@ -36,6 +36,28 @@ Mac synced through: `v1.7.0` (`80e44a3`)
 
 ## Unreleased
 
+- `pending` · `backend` · fix: hold destructive actions, protect saved data and repair terminals
+  - One commit for every entry below, down to `fix: plugins without a spec`; each has its own status.
+- `skip` (a bug of the Tauri webview) · `ui` · fix: wait for the answer before a destructive action
+  - Files: `src/lib/dialog.ts` (`confirmAction`) and every caller; an ESLint rule keeps `window.confirm` out.
+- `pending` · `backend` · fix: keep a projects.json that cannot be read
+  - Files: `src/stores/projectsStore.ts`, `src-tauri/src/projects.rs` (`backup_corrupt_projects` writes `projects.corrupt-<ms>.json`). No schema change.
+- `pending` · `backend` · fix: memory-pressure manager deadlock and escalation
+  - Files: `src-tauri/src/resource_manager.rs`.
+- `skip` (WebView2 only) · `backend` · fix: lower the WebView2 memory target under memory pressure
+  - Files: `src-tauri/src/windows_webview.rs`, `resource_manager.rs`.
+- `pending` · `ui` · fix: force-stop a terminal only on a third Ctrl+C
+  - Files: `src/components/XTermView/ctrlCEscalation.ts`.
+- `pending` · `ui` · fix: focused-pane Ctrl+W, Ctrl+Shift+R restart and shortcuts outside dialogs
+  - Files: `src/hooks/useKeybindings.ts`, `src/lib/workspace/`.
+- `pending` · `backend` · fix: report a missing terminal folder and restart unsaved Claude conversations
+  - Files: `src-tauri/src/pty.rs` (`cwd_unavailable:` error), `src/lib/agentRelaunch.ts`.
+- `pending` · `backend` · fix: OpenCode bridge endpoint, token and plugin format
+  - Files: `src-tauri/src/opencode_bridge.rs`, `src/lib/opencodeBridgeEnv.ts`.
+- `pending` · `backend` · fix: profile deletion order, 9router loopback, .env in release builds and non-ASCII output
+  - Files: `src-tauri/src/profiles.rs`, `router9.rs`, `lib.rs`, `health_probe.rs`, `cli_resolver.rs`.
+- `pending` · `ui` · fix: plugins without a spec, empty graphs and first-run detection
+  - Files: `src/lib/pluginMarket.ts`, `src/stores/graphifyStore.ts`, `src/components/modals/OnboardingModal.tsx`.
 - `pending` · `contract` · fix: read the Antigravity sign-in from the unified-session keyring entry
   - Files: `src-tauri/src/antigravity_usage.rs` (`CREDENTIAL_USERS`, `discover_access_token`).
   - Contract: `agy` now stores its OAuth envelope under service `gemini`, user `antigravity-unified` (Windows target `gemini:antigravity-unified`), with the same JSON shape (`token.access_token`). Read it first and fall back to user `antigravity`.

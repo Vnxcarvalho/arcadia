@@ -135,6 +135,11 @@ export function listenRemoteStartFailed(handler: () => void): Promise<UnlistenFn
   return listen('remote://start-failed', () => handler())
 }
 
+/** Copies an unreadable projects.json aside; resolves to the copy's path. */
+export async function backupCorruptProjectsFile(): Promise<string | null> {
+  return invoke<string | null>('backup_corrupt_projects')
+}
+
 export async function loadProjectsFile(): Promise<string | null> {
   return invoke<string | null>('load_projects')
 }

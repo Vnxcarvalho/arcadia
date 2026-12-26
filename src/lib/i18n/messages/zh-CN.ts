@@ -23,6 +23,18 @@ export const zhCN: Record<MessageKey, string> = {
   'common.skip': '跳过',
   'common.close': '关闭',
   'common.cancel': '取消',
+  'common.confirm': '确认',
+  'ui.worktree.confirmRemove': '删除智能体“{agent}”的环境？',
+  'xterm.cwdUnavailableTitle': '项目文件夹不可用',
+  'xterm.cwdUnavailableBody':
+    'Arcadia 无法使用 {path}，会话未启动。请检查文件夹是否存在、是否为目录以及是否可访问。',
+  'term.ctrlCForceStopHint': '再次按 Ctrl+C 可强制停止此终端',
+  'term.ctrlCForceStopped': '[已强制停止：终端进程已被终止]',
+  'projects.loadFailedTitle': '无法加载你的项目',
+  'projects.loadFailedBody':
+    '无法读取 projects.json。已暂停保存以免覆盖该文件；修复后请重启 Arcadia。',
+  'projects.loadFailedBackupBody':
+    '无法读取 projects.json。已将副本保存到 {path}，并暂停保存以免覆盖该文件。',
   'common.save': '保存',
   'common.create': '创建',
   'common.remove': '移除',

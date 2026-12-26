@@ -18,22 +18,13 @@ function realBinaryPath(): string {
  * owner's real profile (`%LOCALAPPDATA%\Alethe` on Windows, `~/.local/share`
  * on Linux, etc.).
  *
- * REAL BUG CONFIRMED IN THIS SESSION (found by the owner, running live): the
- * previous version of this file overrode `APPDATA` (the Roaming folder) on
- * Windows, but Tauri's `app.path().app_local_data_dir()` resolves via
- * `%LOCALAPPDATA%` (the Local folder) — a DIFFERENT variable, never touched. The
- * isolation never actually worked on Windows: every e2e run opened
- * against the owner's real profile, with real projects/repositories. Confirmed
- * empirically (`%APPDATA%\Alethe` doesn't even exist; `%LOCALAPPDATA%\Alethe` is
- * where the real data lives).
- *
- * Fix: uses `ALETHE_APP_DATA_DIR`, the explicit override that BOTH
- * `resolve_tauri_data_root` (desktop) AND `resolve_standalone_data_root`
- * (`alethe-server`) check BEFORE any OS-specific resolution
- * (`src-tauri/src/profiles.rs`) — doesn't depend on guessing which environment
- * variable the OS/Tauri actually consults on each platform. Keeps
- * `HOME`/`APPDATA`/`XDG_DATA_HOME` as reinforcement isolation (they never do
- * harm, they're just no longer the main protection).
+ * Two things keep a run apart, and both are needed:
+ * - `ALETHE_APP_DATA_DIR` moves the data root (profiles, registry, logs). `root_data_dir` in
+ *   `src-tauri/src/paths.rs` reads it in debug builds. `APPDATA`/`LOCALAPPDATA` cannot do this on
+ *   Windows: Tauri asks the OS for the folder and ignores both variables.
+ * - `src-tauri/tauri.e2e.json`, used by `test:e2e:build`, gives the binary its own identifier. With
+ *   the installed app's identifier, the single-instance plugin would hand the run over to an app
+ *   that is already open, and the webview storage would be shared with it.
  *
  * The real binary is pointed to directly in `application` (never a
  * `.cmd`/`.sh` wrapper): `@wdio/tauri-service` spawns with `child_process.spawn(path,

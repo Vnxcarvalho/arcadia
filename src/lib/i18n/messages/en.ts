@@ -24,6 +24,18 @@ export const en = {
   'common.skip': 'Skip',
   'common.close': 'Close',
   'common.cancel': 'Cancel',
+  'common.confirm': 'Confirm',
+  'ui.worktree.confirmRemove': 'Remove the environment of agent "{agent}"?',
+  'xterm.cwdUnavailableTitle': 'Project folder unavailable',
+  'xterm.cwdUnavailableBody':
+    'The session was not started because Arcadia cannot use {path}. Check that it exists, is a directory, and is accessible.',
+  'term.ctrlCForceStopHint': 'Press Ctrl+C again to force-stop this terminal',
+  'term.ctrlCForceStopped': '[force-stopped: the terminal process was killed]',
+  'projects.loadFailedTitle': 'Could not load your projects',
+  'projects.loadFailedBody':
+    'projects.json could not be read. Saving is paused so the file is not overwritten; restart Arcadia after fixing it.',
+  'projects.loadFailedBackupBody':
+    'projects.json could not be read. A copy was saved to {path} and saving is paused so the file is not overwritten.',
   'common.save': 'Save',
   'common.create': 'Create',
   'common.remove': 'Remove',

@@ -37,6 +37,7 @@ import { useUiStore } from '../../stores/uiStore'
 import { AgentInstallButton } from '../AgentInstall/AgentInstallButton'
 import { DotmCircular2 } from '../ui/dotm-circular-2'
 import { AutocompletePopup } from './AutocompletePopup'
+import { type CtrlCStreak, NO_CTRL_C_STREAK } from './ctrlCEscalation'
 import type { AutocompleteView, TerminalAutocomplete } from './terminalAutocomplete'
 import {
   type DetectedTerminalLink,
@@ -119,7 +120,7 @@ export function XTermView({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const terminalRef = useRef<Terminal | null>(null)
   const ptyIdRef = useRef<string | null>(null)
-  const lastCtrlCRef = useRef(0)
+  const ctrlCStreakRef = useRef<CtrlCStreak>(NO_CTRL_C_STREAK)
   const linkMenuRef = useRef<HTMLDivElement | null>(null)
   const linkActionsRef = useRef<LinkActionState | null>(null)
 
@@ -393,7 +394,7 @@ export function XTermView({
     containerRef,
     terminalRef,
     ptyIdRef,
-    lastCtrlCRef,
+    ctrlCStreakRef,
     linkActionsRef,
     spawnedAtRef,
     usedResumeRef,

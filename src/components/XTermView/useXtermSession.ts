@@ -27,6 +27,7 @@ import {
   onCodexSessionAdopted,
 } from '../../lib/codexSessionTracking'
 import { getLocale, translate } from '../../lib/i18n'
+import { opencodeBridgeEnv } from '../../lib/opencodeBridgeEnv'
 import { isOrchestratorShellPty } from '../../lib/orchestratorShells'
 import { isWindows } from '../../lib/platform'
 import { ptyLaunchTarget } from '../../lib/ptyLaunchTarget'
@@ -94,6 +95,7 @@ import { homeDirectory, listDirectory } from '../../lib/tauri/filesystem'
 import { useTerminalsStore } from '../../stores/terminalsStore'
 import { useUiStore } from '../../stores/uiStore'
 import { AntigravityTeamApproval } from './antigravityTeamApproval'
+import { type CtrlCStreak, nextCtrlCStreak } from './ctrlCEscalation'
 import { type AutocompleteView, TerminalAutocomplete } from './terminalAutocomplete'
 import { keepTerminalTextareaClean } from './terminalComposition'
 import {
@@ -179,7 +181,7 @@ export function useXtermSession(params: {
   containerRef: MutableRefObject<HTMLDivElement | null>
   terminalRef: MutableRefObject<Terminal | null>
   ptyIdRef: MutableRefObject<string | null>
-  lastCtrlCRef: MutableRefObject<number>
+  ctrlCStreakRef: MutableRefObject<CtrlCStreak>
   linkActionsRef: MutableRefObject<LinkActionState | null>
   spawnedAtRef: MutableRefObject<number>
   usedResumeRef: MutableRefObject<boolean>
@@ -227,7 +229,7 @@ export function useXtermSession(params: {
     containerRef,
     terminalRef,
     ptyIdRef,
-    lastCtrlCRef,
+    ctrlCStreakRef,
     linkActionsRef,
     spawnedAtRef,
     usedResumeRef,
@@ -753,15 +755,26 @@ export function useXtermSession(params: {
         }
       }
       if (key === 'c' && !readOnly) {
-        const now = Date.now()
         const id = ptyIdRef.current
-        if (id && now - lastCtrlCRef.current < 1500) {
-          lastCtrlCRef.current = 0
-          terminal.write('\r\n\x1b[33m[force kill — PTY terminated]\x1b[0m\r\n')
-          void killPty(id)
-          return false
+        if (id) {
+          const { streak, action } = nextCtrlCStreak(ctrlCStreakRef.current, Date.now())
+          ctrlCStreakRef.current = streak
+          const locale = getLocale()
+          if (action === 'kill') {
+            // A killed TUI leaves the cursor inside its frame; the notice must land below it.
+            terminal.write(
+              `\x1b[999;1H\r\n\x1b[33m${translate(locale, 'term.ctrlCForceStopped')}\x1b[0m\r\n`,
+            )
+            void killPty(id)
+            return false
+          }
+          if (action === 'hint') {
+            useUiStore.getState().pushToast({
+              title: translate(locale, 'term.ctrlCForceStopHint'),
+              body: '',
+            })
+          }
         }
-        lastCtrlCRef.current = now
       }
 
       if (key === 'v' && !readOnly) {
@@ -1356,6 +1369,7 @@ export function useXtermSession(params: {
         const launchEnv = {
           ...(preparedRuntime.env ?? {}),
           ...router9Env,
+          ...(await opencodeBridgeEnv(command, Boolean(wslTarget))),
           ALETHE_PLANNER: ptyId,
         }
 
@@ -1853,8 +1867,23 @@ export function useXtermSession(params: {
       } catch (err) {
         console.error(`[pty-launch] ${command ?? 'shell'} FAILED to start:`, err)
         onLaunchErrorRef.current?.(err)
-        if (!disposed) terminal.writeln(`Failed to start PTY: ${String(err)}`)
         if (!disposed) {
+          const message = String(err)
+          const unavailableCwd = message.startsWith('cwd_unavailable:')
+            ? message.slice('cwd_unavailable:'.length).trim()
+            : null
+          if (unavailableCwd) {
+            const body = translate(getLocale(), 'xterm.cwdUnavailableBody', {
+              path: unavailableCwd,
+            })
+            terminal.writeln(`\r\n\x1b[33m[arcadia] ${body}\x1b[0m\r\n`)
+            useUiStore.getState().pushToast({
+              title: translate(getLocale(), 'xterm.cwdUnavailableTitle'),
+              body,
+            })
+          } else {
+            terminal.writeln(`Failed to start PTY: ${message}`)
+          }
           setMemoryWait?.(null)
           setBootPhase('ready')
         }

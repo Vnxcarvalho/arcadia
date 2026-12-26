@@ -27,6 +27,18 @@ export const ptBR: Record<MessageKey, string> = {
   'common.skip': 'Pular',
   'common.close': 'Fechar',
   'common.cancel': 'Cancelar',
+  'common.confirm': 'Confirmar',
+  'ui.worktree.confirmRemove': 'Excluir o ambiente do agente "{agent}"?',
+  'xterm.cwdUnavailableTitle': 'Pasta do projeto indisponível',
+  'xterm.cwdUnavailableBody':
+    'A sessão não foi iniciada porque o Arcadia não consegue usar {path}. Confira se a pasta existe, é um diretório e está acessível.',
+  'term.ctrlCForceStopHint': 'Pressione Ctrl+C de novo para forçar a parada deste terminal',
+  'term.ctrlCForceStopped': '[parada forçada: o processo do terminal foi encerrado]',
+  'projects.loadFailedTitle': 'Não foi possível carregar seus projetos',
+  'projects.loadFailedBody':
+    'Não foi possível ler o projects.json. O salvamento está pausado para não sobrescrever o arquivo; reinicie o Arcadia depois de corrigi-lo.',
+  'projects.loadFailedBackupBody':
+    'Não foi possível ler o projects.json. Uma cópia foi salva em {path} e o salvamento está pausado para não sobrescrever o arquivo.',
   'common.save': 'Salvar',
   'common.create': 'Criar',
   'common.remove': 'Remover',
