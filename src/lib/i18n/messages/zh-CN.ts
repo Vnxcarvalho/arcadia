@@ -1257,6 +1257,14 @@ export const zhCN: Record<MessageKey, string> = {
     'Alethe 现在叫 Arcadia：全新的名称、标志和安装程序图案。你的项目、配置文件和设置保持不变。',
   'whatsNew.v177.note2':
     'Arcadia 标志现在是默认的应用图标和个人资料头像。Elite 插画图标已移除，Elite 配色主题保留。',
+  'whatsNew.v1723.note1':
+    '“确定吗？”提示会再次拦住操作：删除、丢弃 Git 更改、导入或清除数据，都要在你确认后才会执行。',
+  'whatsNew.v1723.note2': '无法读取的 projects.json 会保留一份副本，不再被空工作区覆盖。',
+  'whatsNew.v1723.note3':
+    '2 秒内第三次按 Ctrl+C 才会强制停止终端；Ctrl+W 关闭当前聚焦的窗格；重启代理改用 Ctrl+Shift+R，不再是单独的 R 键。',
+  'whatsNew.v1723.note4': '低内存释放功能恢复正常，在 Windows 上还会减少界面占用的内存。',
+  'whatsNew.v1723.note5':
+    '顶部栏重新显示 Antigravity 用量，OpenCode 会报告工作中和空闲状态，WSL 也能再次被找到。',
   'whatsNew.v1722.note1':
     '侧边栏底部的个人资料栏在设置按钮旁显示作者签名，并附有 GitHub 主页链接。',
   'whatsNew.v1721.note1':

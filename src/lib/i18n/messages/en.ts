@@ -1476,6 +1476,16 @@ export const en = {
     'Alethe is now Arcadia: a new name, a new logo and new installer artwork. Your projects, profiles and settings stay where they are.',
   'whatsNew.v177.note2':
     'The Arcadia logo is now the default app icon and profile picture. The Elite artwork icons are gone; the Elite colour themes stay.',
+  'whatsNew.v1723.note1':
+    '"Are you sure?" questions hold the action again: deleting, discarding Git changes, importing or erasing data only happens after you confirm.',
+  'whatsNew.v1723.note2':
+    'A projects.json that cannot be read is kept as a copy and is no longer overwritten with an empty workspace.',
+  'whatsNew.v1723.note3':
+    'Only a third Ctrl+C within 2 seconds force-stops a terminal, Ctrl+W closes the focused pane, and Ctrl+Shift+R restarts the agent instead of a bare R.',
+  'whatsNew.v1723.note4':
+    'Low-memory relief works again, and on Windows it also shrinks the memory used by the interface.',
+  'whatsNew.v1723.note5':
+    'Antigravity usage is back in the top bar, OpenCode reports working and idle, and WSL is found again.',
   'whatsNew.v1722.note1':
     'The profile bar at the bottom of the sidebar shows the author signature next to the settings button, with a link to the GitHub profile.',
   'whatsNew.v1721.note1':

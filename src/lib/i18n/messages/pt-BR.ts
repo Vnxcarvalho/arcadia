@@ -1503,6 +1503,16 @@ export const ptBR: Record<MessageKey, string> = {
     'O Alethe agora é Arcadia: novo nome, nova logo e nova arte do instalador. Seus projetos, perfis e configurações continuam onde estão.',
   'whatsNew.v177.note2':
     'A logo do Arcadia agora é o ícone do app e a foto de perfil padrão. Os ícones da arte Elite foram removidos; os temas de cores Elite continuam.',
+  'whatsNew.v1723.note1':
+    'As perguntas "Tem certeza?" voltaram a segurar a ação: excluir, descartar mudanças do Git, importar ou apagar dados só acontece depois que você confirma.',
+  'whatsNew.v1723.note2':
+    'Um projects.json que não pode ser lido é guardado em uma cópia e não é mais substituído por um workspace vazio.',
+  'whatsNew.v1723.note3':
+    'Só um terceiro Ctrl+C em até 2 segundos força o encerramento do terminal, Ctrl+W fecha o painel em foco e Ctrl+Shift+R reinicia o agente no lugar da tecla R sozinha.',
+  'whatsNew.v1723.note4':
+    'O alívio de pouca memória voltou a funcionar e, no Windows, também reduz a memória usada pela interface.',
+  'whatsNew.v1723.note5':
+    'O uso do Antigravity voltou à barra superior, o OpenCode informa quando está trabalhando ou ocioso e o WSL voltou a ser encontrado.',
   'whatsNew.v1722.note1':
     'A barra de perfil no fim da barra lateral mostra a assinatura do autor ao lado do botão de configurações, com link para o perfil no GitHub.',
   'whatsNew.v1721.note1':
